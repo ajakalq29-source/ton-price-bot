@@ -8,42 +8,36 @@ BOT_TOKEN = os.environ["BOT_TOKEN"]
 CHANNEL_ID = os.environ["CHANNEL_ID"]
 
 def post_gram_price():
-    url = (
-        "https://pro-api.coinmarketcap.com/"
-        "public-api/v2/simple/price"
-    )
+    url = "https://pro-api.coinmarketcap.com/public-api/v2/simple/price"
 
     params = {
-        "slug": "gram",
+        "id": "11419",
         "convert": "USD",
-        "include_24h_change": "true",
-        "include_last_updated": "true"
+        "include_24h_change": "true"
     }
 
     response = requests.get(url, params=params, timeout=20)
+    print("API HTTP:", response.status_code)
     response.raise_for_status()
 
     result = response.json()
+    print("API response:", result)
 
-    if result["status"]["error_code"] != 0:
-        raise Exception(result["status"]["error_message"])
+    status = result.get("status", {})
+    if str(status.get("error_code", "0")) != "0":
+        raise Exception(
+            "CoinMarketCap: " + str(status.get("error_message"))
+        )
 
-    coins = result["data"]
-    gram = next(
-        (coin for coin in coins if coin["slug"] == "gram"),
-        None
-    )
+    coins = result.get("data", [])
+    if not coins:
+        raise Exception("Gram price data not found")
 
-    if not gram:
-        raise Exception("Gram not found")
+    gram = coins[0]
+    quote = gram["quotes"][0]
 
-    usd = next(
-        q for q in gram["quotes"]
-        if q["symbol"] == "USD"
-    )
-
-    price = float(usd["price"])
-    change = float(usd["percent_change_24h"])
+    price = float(quote["price"])
+    change = float(quote.get("percent_change_24h", 0))
 
     arrow = "🟢" if change >= 0 else "🔴"
     time = datetime.now(
@@ -53,7 +47,7 @@ def post_gram_price():
     message = (
         "💎 GRAM LIVE PRICE\n"
         "━━━━━━━━━━━━━━\n"
-        f"💵 Price: ${price:.4f}\n"
+        f"💵 Price: ${price:.6f}\n"
         f"📊 24H Change: {arrow} {change:.2f}%\n"
         "━━━━━━━━━━━━━━\n"
         f"🕒 Tehran Time: {time}\n"
@@ -69,12 +63,13 @@ def post_gram_price():
         data={"chat_id": CHANNEL_ID, "text": message},
         timeout=20
     )
-
     sent.raise_for_status()
-    print("GRAM price sent successfully!")
+
+    print("GRAM message sent successfully!")
 
 if __name__ == "__main__":
     post_gram_price()
+
 
 
   
