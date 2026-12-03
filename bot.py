@@ -8,16 +8,26 @@ BOT_TOKEN = os.environ["BOT_TOKEN"]
 CHANNEL_ID = os.environ["CHANNEL_ID"]
 
 def post_ton_price():
-    api = "https://api.binance.com/api/v3/ticker/24hr?symbol=TONUSDT"
+    api = (
+        "https://api.bybit.com/v5/market/tickers"
+        "?category=spot&symbol=TONUSDT"
+    )
 
     response = requests.get(api, timeout=20)
     response.raise_for_status()
+
     data = response.json()
 
-    price = float(data["lastPrice"])
-    change = float(data["priceChangePercent"])
+    if data["retCode"] != 0:
+        raise Exception(data["retMsg"])
+
+    ticker = data["result"]["list"][0]
+
+    price = float(ticker["lastPrice"])
+    change = float(ticker["price24hPcnt"]) * 100
 
     arrow = "🟢" if change >= 0 else "🔴"
+
     time = datetime.now(
         ZoneInfo("Asia/Tehran")
     ).strftime("%H:%M")
@@ -36,10 +46,7 @@ def post_ton_price():
 
     result = requests.post(
         url,
-        data={
-            "chat_id": CHANNEL_ID,
-            "text": message
-        },
+        data={"chat_id": CHANNEL_ID, "text": message},
         timeout=20
     )
 
@@ -48,4 +55,5 @@ def post_ton_price():
 
 if __name__ == "__main__":
     post_ton_price()
+
   
