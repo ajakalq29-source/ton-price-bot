@@ -1,26 +1,31 @@
 
-name: TON Price Bot
+name: GRAM Live Price
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '2-59/5 * * * *'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   update-price:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+    timeout-minutes: 5
 
-      - uses: actions/setup-python@v5
+    steps:
+      - name: دریافت فایل‌های ربات
+        uses: actions/checkout@v4
+
+      - name: نصب پایتون
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - run: pip install requests
+      - name: نصب کتابخانه‌ها
+        run: pip install requests
 
-      - name: Run Telegram Bot
+      - name: اجرای ربات تلگرام
         run: python bot.py
-        env:
-          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-          CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
-          
+        
