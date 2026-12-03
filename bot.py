@@ -5,7 +5,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
-CHANNEL_ID = os.environ["CHANNEL_ID"]
+CHANNEL_ID = "@live_gram_price"
 
 def post_gram_price():
     url = "https://pro-api.coinmarketcap.com/public-api/v2/simple/price"
